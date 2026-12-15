@@ -6,10 +6,10 @@
 const RENDER = (() => {
   const VW = 960, VH = 640;
   const FX = (typeof window !== 'undefined' ? window.FX : require('./fx.js'));
-  let T = 0;
+  let CLOCK = 0; // seconds of animation; T inside draw() is the tile size
 
   function draw(ctx, s) {
-    T += 1 / 60;
+    CLOCK += 1 / 60;
     ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, VW, VH);
     if (s.phase === 'title') return drawTitle(ctx, s);
     if (!s.s) return;
@@ -34,7 +34,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.moveTo(X + 6, Y + T * 0.4); ctx.lineTo(X + T - 6, Y + T * 0.45); ctx.stroke();
         // rune glow on some walls
         if ((x * 7 + y * 13) % 31 === 0) {
-          const rg = 0.4 + 0.3 * Math.sin(T * 2 + x);
+          const rg = 0.4 + 0.3 * Math.sin(CLOCK * 2 + x);
           FX.glow(ctx, X + T / 2, Y + T / 2, 12, '#b388ff', rg * 0.5);
         }
         // edge toward floor = lit face
@@ -59,7 +59,7 @@ const RENDER = (() => {
       }
       if (c === 'X') {
         // exit passage marker
-        const pulse = 0.6 + 0.4 * Math.sin(T * 4);
+        const pulse = 0.6 + 0.4 * Math.sin(CLOCK * 4);
         FX.glow(ctx, X + T / 2, Y + T / 2, T * 0.9, '#ffd54f', 0.45 * pulse);
         ctx.fillStyle = '#ffd54f';
         ctx.beginPath();
@@ -74,7 +74,7 @@ const RENDER = (() => {
     for (const pk of g.pickups) {
       if (pk.t < 3 && ((pk.t * 6) | 0) % 2) continue;
       const X = ox + pk.x, Y = oy + pk.y;
-      const pulse = 1 + Math.sin(T * 5 + pk.x) * 0.12;
+      const pulse = 1 + Math.sin(CLOCK * 5 + pk.x) * 0.12;
       FX.glow(ctx, X, Y, 15, pk.color, 0.55);
       ctx.save(); ctx.translate(X, Y); ctx.scale(pulse, pulse);
       const pg = ctx.createRadialGradient(-2, -3, 1, 0, 0, 10);
@@ -121,7 +121,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.ellipse(0, 0, f.r * 1.2, f.r * 0.7, 0, 0, 7); ctx.fill();
         // tail
         ctx.strokeStyle = col; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-f.r * 1.2, 0); ctx.quadraticCurveTo(-f.r * 1.8, Math.sin(T * 15) * 4, -f.r * 2.2, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-f.r * 1.2, 0); ctx.quadraticCurveTo(-f.r * 1.8, Math.sin(CLOCK * 15) * 4, -f.r * 2.2, 0); ctx.stroke();
         // ears + eye
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.arc(f.r * 0.2, -f.r * 0.5, f.r * 0.3, 0, 7); ctx.fill();
@@ -129,7 +129,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.arc(f.r * 0.8, -f.r * 0.2, 2, 0, 7); ctx.fill();
       } else if (f.type === 'thrall') {
         // dark thrall: hunched shadow figure with claws
-        const sway = Math.sin(T * 4 + f.x) * 2;
+        const sway = Math.sin(CLOCK * 4 + f.x) * 2;
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.ellipse(0, sway * 0.3, f.r * 0.9, f.r * 1.1, 0, 0, 7); ctx.fill();
         // head
@@ -137,7 +137,7 @@ const RENDER = (() => {
         // claws
         ctx.strokeStyle = col; ctx.lineWidth = 2.5;
         for (const s of [-1, 1]) {
-          ctx.beginPath(); ctx.moveTo(s * f.r * 0.6, f.r * 0.4); ctx.lineTo(s * f.r * 1.1, f.r * 0.9 + Math.sin(T * 8) * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(s * f.r * 0.6, f.r * 0.4); ctx.lineTo(s * f.r * 1.1, f.r * 0.9 + Math.sin(CLOCK * 8) * 2); ctx.stroke();
         }
         // eyes
         FX.glow(ctx, -f.r * 0.2, -f.r * 1.15, 6, '#e040fb', 0.8);
@@ -159,11 +159,11 @@ const RENDER = (() => {
         // legs
         ctx.strokeStyle = col; ctx.lineWidth = 3;
         for (const [lx, ph] of [[f.r * 0.5, 0], [f.r * 0.9, Math.PI], [-f.r * 0.5, Math.PI], [-f.r * 0.9, 0]]) {
-          const lp = Math.sin(T * 14 + ph) * 3;
+          const lp = Math.sin(CLOCK * 14 + ph) * 3;
           ctx.beginPath(); ctx.moveTo(lx, f.r * 0.4); ctx.lineTo(lx + lp * 0.3, f.r * 1.0); ctx.stroke();
         }
         // tail
-        ctx.beginPath(); ctx.moveTo(-f.r * 1.3, 0); ctx.quadraticCurveTo(-f.r * 1.8, -f.r * 0.5, -f.r * 1.9, -f.r * 0.9 + Math.sin(T * 10) * 3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-f.r * 1.3, 0); ctx.quadraticCurveTo(-f.r * 1.8, -f.r * 0.5, -f.r * 1.9, -f.r * 0.9 + Math.sin(CLOCK * 10) * 3); ctx.stroke();
         // eyes
         FX.glow(ctx, f.r * 1.3, -f.r * 0.35, 6, '#ff1744', 0.9);
         FX.glow(ctx, f.r * 1.3, f.r * 0.15, 6, '#ff1744', 0.9);
@@ -172,7 +172,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.arc(f.r * 1.3, f.r * 0.15, 2, 0, 7); ctx.fill();
       } else if (f.type === 'acolyte') {
         // vashar acolyte: robed caster with staff
-        const sway = Math.sin(T * 3 + f.x) * 2;
+        const sway = Math.sin(CLOCK * 3 + f.x) * 2;
         // robe
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.moveTo(-f.r * 0.8, f.r * 1.1);
@@ -195,13 +195,13 @@ const RENDER = (() => {
         // staff with orb
         ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(f.r * 0.8, f.r * 0.9); ctx.lineTo(f.r * 0.95, -f.r * 1.3); ctx.stroke();
-        const og = 0.5 + 0.5 * Math.sin(T * 6);
+        const og = 0.5 + 0.5 * Math.sin(CLOCK * 6);
         FX.glow(ctx, f.r * 0.95, -f.r * 1.4, 10, '#80cbc4', 0.6 * og);
         ctx.fillStyle = '#80cbc4';
         ctx.beginPath(); ctx.arc(f.r * 0.95, -f.r * 1.4, 4 + og * 1.5, 0, 7); ctx.fill();
       } else if (f.type === 'knight') {
         // vashar knight: heavy plate armor
-        const step = Math.sin(T * 6 + f.x) * 2;
+        const step = Math.sin(CLOCK * 6 + f.x) * 2;
         // legs
         ctx.fillStyle = '#455a64';
         ctx.fillRect(-f.r * 0.4, f.r * 0.1 + step * 0.3, f.r * 0.3, f.r * 0.7);
@@ -233,7 +233,7 @@ const RENDER = (() => {
         ctx.restore();
       } else {
         // The Maw boss: furnace maw of the deep
-        const pulse = 1 + Math.sin(T * 3) * 0.07;
+        const pulse = 1 + Math.sin(CLOCK * 3) * 0.07;
         ctx.scale(pulse, pulse);
         const bg = ctx.createRadialGradient(-f.r * 0.3, -f.r * 0.3, f.r * 0.3, 0, 0, f.r * 1.2);
         bg.addColorStop(0, '#ef5350'); bg.addColorStop(1, '#4a0d0d');
@@ -259,7 +259,7 @@ const RENDER = (() => {
         for (let i = -2; i <= 2; i++) {
           ctx.beginPath(); ctx.moveTo(f.r * 0.25, i * f.r * 0.15 - 3); ctx.lineTo(f.r * 0.45, i * f.r * 0.15); ctx.lineTo(f.r * 0.25, i * f.r * 0.15 + 3); ctx.fill();
         }
-        const tg = 0.5 + 0.5 * Math.sin(T * 8);
+        const tg = 0.5 + 0.5 * Math.sin(CLOCK * 8);
         FX.glow(ctx, f.r * 0.7, 0, f.r * 0.4, '#ff7043', 0.6 * tg);
         ctx.fillStyle = '#ff7043';
         ctx.beginPath(); ctx.arc(f.r * 0.75, 0, f.r * 0.16 + tg * 3, 0, 7); ctx.fill();
@@ -387,7 +387,7 @@ const RENDER = (() => {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
     // stars
     for (let i = 0; i < 70; i++) {
-      const tw = 0.3 + 0.7 * Math.abs(Math.sin(T * 1.3 + i));
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(CLOCK * 1.3 + i));
       ctx.globalAlpha = tw * 0.7;
       ctx.fillStyle = '#c8d4e8';
       ctx.fillRect((i * 131) % VW, (i * 79) % (VH * 0.55), i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
