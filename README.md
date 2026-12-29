@@ -8,6 +8,9 @@ Break out of a cell block and fight through five levels to rescue your daughter 
 
 **Play it:** https://monastery-breakout.vercel.app
 
+
+![monastery-breakout Architecture](docs/architecture.svg)
+
 ## Features
 - **5-level campaign** — Cell Block → Citadel Docks → Accursed Lands →
   Vashar Guns → Into the Earth (The Maw of Greymoor), each named for the
